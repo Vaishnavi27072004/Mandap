@@ -1,0 +1,1445 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mandap | Wedding and event planning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+
+<style>
+/* =========================================================
+   DESIGN TOKENS
+   Layout idea: a planner's run sheet. Deep maroon accent,
+   marigold used only to highlight the USP, money in mono.
+   ========================================================= */
+:root {
+  color-scheme: light;
+  --bg: #F5EFE4;
+  --surface: #FFFDF8;
+  --surface-2: #EEE6D8;
+  --ink: #30382F;
+  --muted: #697064;
+  --line: #DED6C7;
+  --accent: #A85A3E;        /* terracotta */
+  --accent-ink: #FFFFFF;
+  --accent-soft: #F1DED1;
+  --mark: #B3A56F;          /* sage gold */
+  --mark-ink: #30382F;
+  --sage: #77816A;
+  --sage-soft: #E7E9DD;
+  --good: #1D7F53;  --good-soft: #E2F3EA;
+  --warn: #A3670F;  --warn-soft: #FBF0DC;
+  --bad:  #B93A33;  --bad-soft:  #FBE6E4;
+  --shadow: 0 1px 2px rgba(29,21,32,.06), 0 8px 24px rgba(29,21,32,.07);
+
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  --radius: 12px;
+}
+:root[data-theme="dark"] {
+  --bg: #171316; --surface: #211b1e; --surface-2: #2b2327; --ink: #F3ECEF; --muted: #B5A7AD;
+  --line: #3A3035; --accent: #D5A0AF; --accent-ink: #291A20; --accent-soft: #3A292F;
+  --mark: #D9B86F; --good: #69C998; --good-soft: #1B3026; --warn: #E4B666; --warn-soft: #332917;
+  --bad: #EF8178; --bad-soft: #351F1E; --shadow: 0 1px 2px rgba(0,0,0,.3);
+  color-scheme: dark;
+}
+
+/* ---------- Base ---------- */
+* { box-sizing: border-box; }
+body { margin: 0; background:
+  radial-gradient(circle at 82% 8%, rgba(179, 165, 111, .12), transparent 22rem),
+  radial-gradient(circle at 12% 55%, rgba(168, 90, 62, .07), transparent 26rem),
+  var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.5; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 600; line-height: 1.15; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(2rem, 5vw, 3.2rem); }
+h2 { font-size: 1.6rem; }
+h3 { font-size: 1.15rem; }
+p { margin: 0; }
+.muted { color: var(--muted); }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.small { font-size: 13px; }
+.mark { background: var(--mark); color: var(--mark-ink); padding: 0 .2em; border-radius: 3px; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+/* ---------- Buttons & inputs ---------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  font: 500 14px var(--font-body); padding: 9px 16px; border-radius: 10px; cursor: pointer; white-space: nowrap; transition: background .16s ease, border-color .16s ease, transform .16s ease; }
+.btn:hover { background: var(--surface-2); }
+.btn:not(:disabled):hover { transform: translateY(-1px); }
+.btn:disabled { opacity: .6; cursor: default; }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn-primary:hover { background: var(--accent); filter: brightness(1.1); }
+.btn-ghost { border-color: transparent; background: transparent; }
+.btn-sm { padding: 6px 11px; font-size: 13px; }
+.btn-block { width: 100%; }
+.btn:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, .chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px; }
+input, select, textarea { width: 100%; font: 400 15px var(--font-body); color: var(--ink); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+textarea { resize: vertical; min-height: 64px; }
+.field { display: flex; flex-direction: column; min-width: 0; }
+.form { display: grid; gap: 14px; }
+.row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.row-3 { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; }
+
+/* ---------- Small pieces ---------- */
+.pill { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: var(--surface-2); color: var(--muted); white-space: nowrap; }
+.pill-good { background: var(--good-soft); color: var(--good); }
+.pill-warn { background: var(--warn-soft); color: var(--warn); }
+.pill-bad { background: var(--bad-soft); color: var(--bad); }
+.pill-pro { background: var(--accent); color: var(--accent-ink); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px; box-shadow: var(--shadow); }
+.bar { height: 8px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
+.bar > span { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+.bar.over > span { background: var(--bad); }
+.eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.split { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+
+/* ---------- Landing page ---------- */
+.top-nav { display: flex; align-items: center; justify-content: space-between; padding-block: 18px; gap: 10px; }
+.logo { font-family: var(--font-display); font-weight: 700; font-size: 21px; display: flex; align-items: center; gap: 8px; }
+.logo-mark { width: 28px; height: 28px; border-radius: 8px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font-size: 15px; font-family: var(--font-display); }
+.hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 48px; align-items: center; padding-block: 48px 64px; }
+.hero > * { min-width: 0; }
+.hero p.lead { font-size: 18px; color: var(--muted); margin-top: 18px; max-width: 34em; }
+.hero-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 28px; }
+.section { padding-block: 48px; border-top: 1px solid var(--line); }
+.section h2 { margin-bottom: 24px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.problem-card .before { color: var(--bad); font-size: 13px; font-weight: 600; margin: 12px 0 4px; }
+.problem-card .after { color: var(--good); font-size: 13px; font-weight: 600; margin: 12px 0 4px; }
+.film-section { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(24px, 5vw, 64px); align-items: center;
+  margin-bottom: 64px; padding: clamp(24px, 5vw, 56px); border: 1px solid var(--line); border-radius: 24px; background: var(--surface); box-shadow: var(--shadow); }
+.film-copy h2 { margin: 10px 0 14px; max-width: 13ch; }
+.film-copy > p:not(.eyebrow) { max-width: 38em; color: var(--muted); }
+.film-note { display: inline-flex; align-items: center; gap: 8px; margin-top: 22px; color: var(--accent); font-size: 13px; font-weight: 600; }
+.film-frame { position: relative; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 18px;
+  background: radial-gradient(ellipse at 70% 22%, rgba(238, 199, 131, .9) 0 6%, transparent 6.5%),
+    radial-gradient(ellipse at 70% 22%, rgba(238, 199, 131, .18) 0 23%, transparent 23.5%),
+    linear-gradient(135deg, #a56d70 0%, #633c50 45%, #27212d 100%); box-shadow: 0 18px 40px rgba(39, 23, 33, .2); }
+.film-frame::before { content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(22, 16, 25, .02) 35%, rgba(22, 16, 25, .72) 100%); }
+.film-arch { position: absolute; left: 18%; bottom: -34%; width: 58%; height: 94%; border: 1px solid rgba(255, 235, 196, .7);
+  border-bottom: 0; border-radius: 50% 50% 0 0; background: linear-gradient(145deg, rgba(226, 187, 144, .72), rgba(114, 55, 74, .6) 68%, rgba(37, 28, 38, .82)); }
+.film-arch::before, .film-arch::after { content: ""; position: absolute; top: 24%; width: 34%; height: 76%; border-radius: 50% 50% 0 0;
+  background: linear-gradient(180deg, rgba(244, 215, 171, .55), rgba(113, 54, 75, .2)); }
+.film-arch::before { left: -28%; transform: rotate(-13deg); }
+.film-arch::after { right: -28%; transform: rotate(13deg); }
+.film-play { position: absolute; z-index: 1; top: 43%; left: 50%; display: grid; place-items: center; width: 58px; height: 58px;
+  border: 1px solid rgba(255,255,255,.7); border-radius: 50%; background: rgba(255,255,255,.92); color: #762B49; font-size: 18px;
+  padding-left: 3px; box-shadow: 0 8px 24px rgba(0,0,0,.2); transform: translate(-50%, -50%); }
+.film-stamp { position: absolute; z-index: 1; top: 16px; left: 16px; padding: 6px 10px; border: 1px solid rgba(255,255,255,.35);
+  border-radius: 999px; background: rgba(35, 25, 34, .35); color: #fff; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.film-caption { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 14px; }
+.film-caption-copy { display: grid; gap: 3px; }
+
+/* ---------- Phone mock: what the client sees (the USP) ---------- */
+.phone { --phone-ink: #30382F; --phone-muted: #697064; --phone-line: #DED6C7; --phone-accent: #A85A3E;
+  color-scheme: light; color: var(--phone-ink); background: #fff; border: 1px solid var(--phone-line); border-radius: 24px;
+  padding: 18px; max-width: 360px; width: 100%; margin: 0 auto; box-shadow: 0 12px 32px rgba(37, 22, 30, .1); display: grid; gap: 14px; }
+.phone-top { text-align: left; font-size: 12px; font-weight: 600; color: var(--phone-muted); border-bottom: 1px solid var(--phone-line); padding-bottom: 12px; overflow-wrap: anywhere; }
+.phone .eyebrow { color: var(--phone-muted); }
+.phone .muted { color: var(--phone-muted); }
+.phone h3 { font-size: 1.25rem; }
+.option { border: 1px solid var(--phone-line); border-radius: 15px; padding: 12px; display: grid; gap: 10px; background: #fff; }
+.option.chosen { border-color: #54a67c; background: #f2f9f5; }
+.swatch { height: 68px; border-radius: 10px; }
+.option-details { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 10px; }
+.option-label { font-size: 14px; line-height: 1.4; }
+.option-price { color: var(--phone-ink); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.phone .btn-primary { width: 100%; min-height: 44px; border-radius: 10px; background: var(--phone-accent); border-color: var(--phone-accent); color: #fff; }
+.phone .btn-primary:hover { background: #8F4C35; filter: none; }
+
+/* ---------- Pricing ---------- */
+.plans { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 820px; }
+.plan { display: flex; flex-direction: column; gap: 14px; }
+.plan.featured { border: 2px solid var(--accent); }
+.price { font-family: var(--font-display); font-size: 2.2rem; font-weight: 700; }
+.plan ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.plan li::before { content: "✓"; color: var(--good); font-weight: 700; margin-right: 8px; }
+.plan li.no::before { content: "–"; color: var(--muted); }
+.plan li.no { color: var(--muted); }
+.toggle { display: inline-flex; background: var(--surface-2); border-radius: 10px; padding: 4px; gap: 4px; margin-bottom: 20px; flex-wrap: wrap; }
+.toggle button { border: 0; background: transparent; padding: 7px 14px; border-radius: 8px; font: 500 14px var(--font-body); color: var(--muted); cursor: pointer; }
+.toggle button.on { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+
+/* ---------- Onboarding ---------- */
+.onboard { max-width: 520px; margin: 0 auto; padding-block: 40px; }
+.steps { display: flex; gap: 6px; margin: 20px 0 28px; }
+.steps span { flex: 1; height: 4px; border-radius: 4px; background: var(--line); }
+.steps span.done { background: var(--accent); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 7px 14px; border-radius: 999px; cursor: pointer; font: 500 14px var(--font-body); }
+.chip.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+/* ---------- App shell: sidebar + main ---------- */
+.app { display: grid; grid-template-columns: 236px minmax(0, 1fr); min-height: 100vh; }
+.sidebar { background: var(--surface); border-right: 1px solid var(--line); padding: 20px 14px; display: flex; flex-direction: column; gap: 22px; position: sticky; top: 0; height: 100vh; }
+.nav { display: flex; flex-direction: column; gap: 2px; }
+.nav button { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border: 0; background: transparent; color: var(--muted);
+  font: 500 14px var(--font-body); padding: 9px 12px; border-radius: 8px; cursor: pointer; white-space: nowrap; }
+.nav button:hover { background: var(--surface-2); color: var(--ink); }
+.nav button.active { background: var(--accent-soft); color: var(--accent); }
+.nav .ico { width: 18px; text-align: center; }
+.nav .lock { margin-left: auto; font-size: 12px; }
+.plan-box { margin-top: auto; background: var(--surface-2); border-radius: 10px; padding: 14px; display: grid; gap: 8px; font-size: 13px; }
+.main { min-width: 0; padding: 24px max(16px, env(safe-area-inset-right, 0px)) 48px 28px; }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 24px; flex-wrap: wrap; }
+.topbar-actions { display: flex; gap: 8px; align-items: center; }
+.page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+.limit-meter { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); margin-top: 8px; }
+.limit-meter .bar { width: 120px; }
+
+/* ---------- Dashboard ---------- */
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+.stats-3 { grid-template-columns: repeat(3, 1fr); }
+.stat .num { font-family: var(--font-display); font-size: 1.8rem; font-weight: 700; margin-top: 4px; }
+.cols { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; align-items: start; }
+.cols > * { min-width: 0; }
+.list { display: grid; }
+.list-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+.list-row:first-child { border-top: 0; }
+.list-row .grow { flex: 1; min-width: 150px; }
+.countdown { font-family: var(--font-mono); text-align: center; background: var(--accent-soft); color: var(--accent); border-radius: 10px; padding: 6px 10px; min-width: 64px; line-height: 1.2; }
+.countdown b { display: block; font-size: 18px; }
+.countdown span { font-size: 11px; }
+
+/* ---------- Events ---------- */
+.event-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+.event-card { display: grid; gap: 14px; cursor: pointer; text-align: left; font: inherit; color: inherit; }
+.event-card:hover { border-color: var(--accent); }
+.timeline { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+.fn { flex: 0 0 auto; border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; background: var(--surface); }
+.fn b { display: block; font-family: var(--font-display); }
+.task { display: flex; align-items: center; gap: 10px; padding: 9px 0; margin: 0; font-size: 14px; font-weight: 400; border-top: 1px solid var(--line); cursor: pointer; }
+.task:first-child { border-top: 0; }
+.task input { width: 18px; height: 18px; accent-color: var(--accent); flex-shrink: 0; }
+.task.done span { text-decoration: line-through; color: var(--muted); }
+.budget-row { display: grid; grid-template-columns: 110px 1fr auto; gap: 12px; align-items: center; padding: 8px 0; font-size: 14px; }
+
+/* ---------- Money table ---------- */
+.money-row { display: grid; grid-template-columns: 1.6fr .9fr .7fr .7fr auto; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+.money-row.head { border-top: 0; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.row-actions { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
+.switch-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+.switch { width: 44px; height: 24px; border-radius: 99px; background: var(--line); border: 0; position: relative; cursor: pointer; flex-shrink: 0; }
+.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--surface); transition: left .15s; }
+.switch.on { background: var(--good); }
+.switch.on::after { left: 23px; }
+
+/* ---------- Approvals (USP) ---------- */
+.approval-layout { display: grid; grid-template-columns: 1fr 360px; gap: 16px; align-items: start; }
+.approval-layout > * { min-width: 0; }
+
+/* ---------- Locked feature preview ---------- */
+.locked { position: relative; overflow: hidden; border-radius: var(--radius); }
+.locked .blur { filter: blur(4px); opacity: .5; pointer-events: none; user-select: none; }
+.locked .over { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 20px; }
+.locked .over > div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; max-width: 380px; box-shadow: var(--shadow); display: grid; gap: 10px; }
+
+/* ---------- Modal & toast ---------- */
+.overlay { position: fixed; inset: 0; background: rgba(15,10,17,.55); display: grid; place-items: center; padding: 16px; z-index: 50; }
+.modal { background: var(--surface); border-radius: 16px; width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto; padding: 24px; display: grid; gap: 16px; }
+.modal.wide { max-width: 640px; }
+.paywall-icon { width: 44px; height: 44px; border-radius: 12px; background: var(--mark); color: var(--mark-ink); display: grid; place-items: center; font-size: 20px; }
+.benefits { list-style: none; padding: 14px; margin: 0; background: var(--surface-2); border-radius: 10px; display: grid; gap: 6px; font-size: 14px; }
+.benefits li::before { content: "✓ "; color: var(--good); font-weight: 700; }
+.pay-methods { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.spinner { width: 42px; height: 42px; border-radius: 50%; border: 4px solid var(--surface-2); border-top-color: var(--accent); animation: spin .8s linear infinite; margin: 10px auto; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.toast { position: fixed; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--bg);
+  padding: 11px 18px; border-radius: 10px; font-size: 14px; z-index: 60; max-width: calc(100% - 32px); }
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 3s; } .switch::after { transition: none; } }
+
+/* ---------- Responsive: tablet & phone ---------- */
+@media (max-width: 900px) {
+  .hero, .cols, .approval-layout, .film-section { grid-template-columns: 1fr; }
+  .film-copy h2 { max-width: 20ch; }
+  .stats { grid-template-columns: 1fr 1fr; }
+  .stats-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .grid-3 { grid-template-columns: 1fr; }
+  /* Sidebar turns into a sticky top bar with a scrollable tab row */
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { position: sticky; top: env(safe-area-inset-top, 0px); height: auto; z-index: 20; flex-direction: row; align-items: center; gap: 12px;
+    padding: 10px max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px)); border-right: 0; border-bottom: 1px solid var(--line); }
+  body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
+  .sidebar .logo .name, .plan-box { display: none; }
+  .nav { flex-direction: row; overflow-x: auto; min-width: 0; flex: 1; }
+  .main { padding: 20px max(16px, env(safe-area-inset-right, 0px)) 40px max(16px, env(safe-area-inset-left, 0px)); }
+  .money-row { grid-template-columns: 1fr auto; }
+  .money-row.head { display: none; }
+  .row-actions { grid-column: 1 / -1; justify-content: flex-start; }
+}
+@media (max-width: 560px) {
+  .plans, .row-2, .row-3, .pay-methods, .stats-3 { grid-template-columns: 1fr; }
+  .stats { gap: 10px; }
+  .stat { padding: 14px; }
+  .budget-row { grid-template-columns: 90px 1fr; }
+  .budget-row .mono { grid-column: 1 / -1; }
+}
+</style>
+</head>
+<body>
+
+<!-- Everything is drawn into these two containers by JavaScript -->
+<div id="app"></div>
+<div id="modal-root"></div>
+
+<script>
+/* =========================================================
+   MANDAP — frontend-only prototype for wedding & event planners
+   No backend: all data lives in the `state` object below.
+   Flow: render() reads `state` and redraws the screen.
+   Any button that changes data updates `state`, then calls render().
+   ========================================================= */
+
+// ---------- 1. Free plan limits & pricing ----------
+const FREE_EVENT_LIMIT = 2;      // Paywall A: creating a 3rd active event
+const FREE_APPROVAL_LIMIT = 3;   // Paywall B: sending a 4th client approval this month
+const PRICES = { monthly: 999, yearly: 9990 };  // in ₹ (yearly = 2 months free)
+
+// How a new event's total budget is split into categories (shares add up to 1)
+const BUDGET_SPLIT = [
+  { category: "Venue", share: 0.30 },
+  { category: "Catering", share: 0.30 },
+  { category: "Decor", share: 0.15 },
+  { category: "Photography", share: 0.10 },
+  { category: "Entertainment", share: 0.08 },
+  { category: "Other", share: 0.07 }
+];
+const VENDOR_CATEGORIES = ["Venue", "Catering", "Decor", "Photography", "Entertainment", "Other"];
+
+// ---------- 2. Mock data (a fresh copy on start and on "Reset demo") ----------
+function createInitialState() {
+  return {
+    screen: "landing",       // which screen is showing
+    onboardingStep: 1,
+    plannerName: "Riya",
+    businessName: "Riya Weddings & Events",
+    plan: "free",            // "free" or "pro"
+    billing: "monthly",      // "monthly" or "yearly"
+    autoReminders: false,
+    currentEventId: 1,       // which event the event detail page shows
+    vendorFilter: "All",
+    nextId: 100,             // used to create unique ids
+
+    events: [
+      {
+        id: 1, couple: "Ananya & Rohan", type: "Wedding", city: "Pune", date: "2027-01-22", guests: 350, budget: 2500000,
+        functions: [
+          { name: "Haldi", day: "20 Jan" }, { name: "Mehendi", day: "20 Jan" }, { name: "Sangeet", day: "21 Jan" },
+          { name: "Wedding", day: "22 Jan" }, { name: "Reception", day: "23 Jan" }
+        ],
+        tasks: [
+          { id: 1, text: "Book venue (Blue Lotus Lawns)", done: true },
+          { id: 2, text: "Finalise caterer after tasting", done: true },
+          { id: 3, text: "Get Sangeet decor approved", done: false },
+          { id: 4, text: "Send guest list to hotel for room block", done: false },
+          { id: 5, text: "Confirm DJ and dhol for Baraat", done: false }
+        ],
+        budgetLines: [
+          { category: "Venue", planned: 750000, committed: 700000 },
+          { category: "Catering", planned: 750000, committed: 680000 },
+          { category: "Decor", planned: 375000, committed: 90000 },
+          { category: "Photography", planned: 250000, committed: 220000 },
+          { category: "Entertainment", planned: 200000, committed: 60000 },
+          { category: "Other", planned: 175000, committed: 40000 }
+        ]
+      }
+    ],
+
+    // Client approvals: the USP. Two already sent this month.
+    approvals: [
+      {
+        id: 41, eventId: 1, title: "Sangeet stage decor", category: "Decor", status: "pending", chosen: null,
+        note: "Both options include the LED backdrop and seating for 350.",
+        options: [
+          { label: "Marigold & brass, traditional", price: 180000, color: "#F4B41A" },
+          { label: "Pastel florals with fairy lights", price: 240000, color: "#E9B8C9" }
+        ]
+      },
+      {
+        id: 42, eventId: 1, title: "Wedding photographer", category: "Photography", status: "approved", chosen: 0,
+        note: "2 days, candid + traditional, 1 highlight film.",
+        options: [{ label: "Lens Story Studio, 2-day package", price: 220000, color: "#B9C4D8" }]
+      }
+    ],
+    approvalsSentThisMonth: 2,
+    approvalDraft: null,     // the approval the planner is previewing
+
+    vendors: [
+      { id: 51, name: "Blue Lotus Lawns", category: "Venue", city: "Pune", phone: "98220 11223", rating: 4.7 },
+      { id: 52, name: "Annapurna Caterers", category: "Catering", city: "Pune", phone: "98500 44551", rating: 4.5 },
+      { id: 53, name: "Gulmohar Decor", category: "Decor", city: "Pune", phone: "90110 77812", rating: 4.8 },
+      { id: 54, name: "Lens Story Studio", category: "Photography", city: "Mumbai", phone: "99870 22019", rating: 4.9 },
+      { id: 55, name: "DJ Sahil & Dhol Tasha", category: "Entertainment", city: "Pune", phone: "97300 66290", rating: 4.4 }
+    ],
+
+    // direction "in" = money from the client, "out" = payment to a vendor
+    payments: [
+      { id: 61, eventId: 1, label: "Client advance (20%)", direction: "in", amount: 500000, due: "15 Oct", status: "paid" },
+      { id: 62, eventId: 1, label: "Client 2nd installment (30%)", direction: "in", amount: 750000, due: "8 Dec", status: "overdue" },
+      { id: 63, eventId: 1, label: "Annapurna Caterers advance", direction: "out", amount: 200000, due: "14 Dec", status: "due" },
+      { id: 64, eventId: 1, label: "Gulmohar Decor booking", direction: "out", amount: 45000, due: "20 Dec", status: "due" }
+    ],
+
+    leads: [
+      { id: 71, couple: "Pooja & Nikhil", type: "Wedding", city: "Goa", month: "Mar 2027", budget: 3000000 },
+      { id: 72, couple: "Infosys Pune team", type: "Corporate offsite", city: "Lonavala", month: "Feb 2027", budget: 800000 }
+    ],
+
+    checkoutStep: "form",    // "form" → "processing" → "success"
+    payMethod: "upi"
+  };
+}
+
+let state = createInitialState();
+let checkoutTimer = null;
+
+// ---------- 3. Helper functions ----------
+function isPro() { return state.plan === "pro"; }
+function findEvent(id) { return state.events.find(e => e.id === Number(id)); }
+function newId() { state.nextId += 1; return state.nextId; }
+function initials(text) { return text.split(/[ &]+/).filter(Boolean).map(w => w[0]).join("").slice(0, 2).toUpperCase(); }
+
+// ₹ with Indian commas, e.g. ₹7,50,000
+function rupees(amount) { return "₹" + amount.toLocaleString("en-IN"); }
+// Short form in lakhs, e.g. ₹25 L (1 lakh = 1,00,000)
+function lakhs(amount) { return "₹" + (amount / 100000).toLocaleString("en-IN", { maximumFractionDigits: 2 }) + " L"; }
+
+// Days from today until the event date
+function daysUntil(dateText) {
+  const date = new Date(dateText + "T00:00:00Z");
+  const targetDay = Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
+  const now = new Date();
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((targetDay - today) / 86400000);
+}
+function prettyDate(dateText) {
+  return new Date(dateText + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+}
+function totalCommitted(event) { return event.budgetLines.reduce((sum, line) => sum + line.committed, 0); }
+function tasksDone(event) { return event.tasks.filter(t => t.done).length; }
+
+// Protects the page from HTML typed into form fields
+function esc(text) {
+  return String(text).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+}
+
+// Short message at the bottom of the screen for 2.5 seconds
+function showToast(message) {
+  const toast = document.createElement("div");
+  toast.className = "toast";
+  toast.textContent = message;
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 2500);
+}
+
+// ---------- 4. Navigation ----------
+function goTo(screenName) {
+  state.screen = screenName;
+  closeModal();
+  render();
+  window.scrollTo(0, 0);
+}
+
+function openEvent(id) {
+  state.currentEventId = id;
+  goTo("event");
+}
+
+// Draws the current screen
+function render() {
+  const app = document.getElementById("app");
+  if (state.screen === "landing") app.innerHTML = landingPage();
+  else if (state.screen === "onboarding") app.innerHTML = onboardingPage();
+  else app.innerHTML = appShell(currentPage());
+}
+
+function currentPage() {
+  if (state.screen === "events") return eventsPage();
+  if (state.screen === "event") return eventDetailPage();
+  if (state.screen === "approvals") return approvalsPage();
+  if (state.screen === "vendors") return vendorsPage();
+  if (state.screen === "payments") return paymentsPage();
+  if (state.screen === "leads") return leadsPage();
+  if (state.screen === "pricing") return pricingPage();
+  return dashboardPage();
+}
+
+// ---------- 5. Modal (popup) ----------
+function openModal(html, wide) {
+  document.getElementById("modal-root").innerHTML =
+    `<div class="overlay" onclick="if (event.target === this) closeModal()">
+       <div class="modal ${wide ? "wide" : ""}" role="dialog" aria-modal="true">${html}</div>
+     </div>`;
+}
+function closeModal() {
+  if (checkoutTimer !== null) {
+    clearTimeout(checkoutTimer);
+    checkoutTimer = null;
+    state.checkoutStep = "form";
+  }
+  document.getElementById("modal-root").innerHTML = "";
+}
+function closeButton() { return `<button class="btn btn-ghost btn-sm" onclick="closeModal()" aria-label="Close">✕</button>`; }
+
+/* =========================================================
+   SCREEN 1: LANDING PAGE (shows the USP before sign-up)
+   ========================================================= */
+function landingPage() {
+  const demo = state.approvals[0];
+  return `
+  <div class="wrap">
+    <nav class="top-nav">
+      <div class="logo"><span class="logo-mark">M</span><span class="name">Mandap</span></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-ghost" onclick="goTo('onboarding')">Log in</button>
+        <button class="btn btn-primary" onclick="goTo('onboarding')">Start free</button>
+      </div>
+    </nav>
+
+    <section class="hero">
+      <div>
+        <p class="eyebrow">For wedding & event planners</p>
+        <h1 style="margin-top:12px">Get the family's <span class="mark">yes</span> in one tap. Watch the budget update itself.</h1>
+        <p class="lead">Stop chasing approvals across 15 WhatsApp groups. Send the couple a decor or vendor choice as a simple approval card. When they tap Approve, Mandap records the decision and updates the event budget instantly.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" onclick="goTo('onboarding')">Start free, no card needed</button>
+          <button class="btn" onclick="document.getElementById('pricing').scrollIntoView({behavior:'smooth'})">See pricing</button>
+        </div>
+        <p class="small muted" style="margin-top:14px">Free for 2 active events. Pro from ${rupees(PRICES.monthly)}/month.</p>
+      </div>
+      <div>${clientPhoneView(demo, false)}</div>
+    </section>
+
+    <section class="film-section" aria-labelledby="film-title">
+      <div class="film-copy">
+        <p class="eyebrow">Wedding films</p>
+        <h2 id="film-title">Let every celebration tell its story.</h2>
+        <p>Give every couple a beautiful place to revisit the moments, details, and people that made their day unforgettable.</p>
+        <div class="film-note"><span aria-hidden="true">✦</span> Your wedding film showcase starts here</div>
+      </div>
+      <div class="film-showcase">
+        <div class="film-frame" role="img" aria-label="Illustrated wedding film preview placeholder">
+          <span class="film-stamp">Wedding film · Coming soon</span>
+          <span class="film-arch" aria-hidden="true"></span>
+          <span class="film-play" aria-hidden="true">▶</span>
+        </div>
+        <div class="film-caption">
+          <span class="film-caption-copy"><b>Featured celebration</b><span class="small muted">Replace this preview with your wedding video.</span></span>
+          <span class="pill">16:9 video</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Why planners switch to Mandap</h2>
+      <div class="grid-3">
+        ${problemCard("“Who said yes to the pink flowers?”", "Decisions get lost in WhatsApp groups. Families change their minds and nobody can prove what was agreed.", "Every choice is an approval card with a name, a price and a timestamp.")}
+        ${problemCard("Budgets drift without warning", "You update Excel at midnight and only find out about an overspend at the end.", "Approved prices go straight into the budget, category by category.")}
+        ${problemCard("Five functions, thirty vendors", "Haldi to Reception, each with its own vendors, tasks and payments.", "One event page with functions, a checklist, vendors and payments.")}
+      </div>
+    </section>
+
+    <section class="section" id="pricing">
+      <h2>Simple pricing</h2>
+      ${planCards()}
+    </section>
+
+    <footer class="section small muted" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px">
+      <span>Mandap · UI prototype</span><span>No real payments or data are used.</span>
+    </footer>
+  </div>`;
+}
+
+function problemCard(title, before, after) {
+  return `<div class="card problem-card">
+    <h3>${title}</h3>
+    <p class="before">Before</p><p class="small muted">${before}</p>
+    <p class="after">With Mandap</p><p class="small">${after}</p>
+  </div>`;
+}
+
+/* =========================================================
+   SCREEN 2: ONBOARDING (3 short steps)
+   ========================================================= */
+function onboardingPage() {
+  const step = state.onboardingStep;
+  const bars = [1, 2, 3].map(n => `<span class="${n <= step ? "done" : ""}"></span>`).join("");
+  let content = "";
+
+  if (step === 1) {
+    content = `
+      <h2>Create your account</h2>
+      <p class="muted" style="margin-top:6px">Start on the Free plan. Upgrade any time.</p>
+      <form class="form" style="margin-top:20px" onsubmit="onboardingNext(event)">
+        <div class="field"><label for="ob-name">Your first name</label><input id="ob-name" required value="${esc(state.plannerName)}"></div>
+        <div class="field"><label for="ob-email">Email</label><input id="ob-email" type="email" required value="riya@example.com"></div>
+        <div class="field"><label for="ob-pass">Password</label><input id="ob-pass" type="password" required value="demo1234"></div>
+        <button class="btn btn-primary btn-block" type="submit">Continue</button>
+      </form>`;
+  }
+
+  if (step === 2) {
+    const services = ["Weddings", "Destination weddings", "Engagements", "Corporate events", "Birthdays"];
+    content = `
+      <h2>Tell us about your business</h2>
+      <p class="muted" style="margin-top:6px">This name appears on approval cards your clients see.</p>
+      <div class="form" style="margin-top:20px">
+        <div class="field"><label for="ob-business">Business name</label><input id="ob-business" value="${esc(state.businessName)}"></div>
+        <div class="field"><label>Events you plan</label>
+          <div class="chips">${services.map((s, i) => `<button type="button" class="chip ${i === 0 ? "on" : ""}" onclick="this.classList.toggle('on')">${s}</button>`).join("")}</div></div>
+        <div class="field"><label for="ob-count">Events per year</label>
+          <select id="ob-count"><option>1–5</option><option>6–15</option><option>16 or more</option></select></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:24px">
+        <button class="btn" onclick="state.onboardingStep = 1; render()">Back</button>
+        <button class="btn btn-primary" style="flex:1" onclick="onboardingNext()">Continue</button>
+      </div>`;
+  }
+
+  if (step === 3) {
+    content = `
+      <h2>Create your first event</h2>
+      <p class="muted" style="margin-top:6px">We've added a sample wedding so you can explore. Add one of your own.</p>
+      <form class="form" style="margin-top:20px" onsubmit="finishOnboarding(event)">
+        ${eventFormFields()}
+        <button class="btn btn-primary btn-block" type="submit">Create event and open dashboard</button>
+        <button class="btn btn-ghost btn-block" type="button" onclick="finishOnboarding()">Skip for now</button>
+      </form>`;
+  }
+
+  return `
+  <div class="wrap">
+    <nav class="top-nav"><div class="logo"><span class="logo-mark">M</span><span class="name">Mandap</span></div>
+      <span class="small muted">Step ${step} of 3</span></nav>
+    <div class="onboard"><div class="steps">${bars}</div>${content}</div>
+  </div>`;
+}
+
+function onboardingNext(event) {
+  if (event) event.preventDefault();
+  if (state.onboardingStep === 1) {
+    state.plannerName = document.getElementById("ob-name").value.trim() || "Planner";
+  } else if (state.onboardingStep === 2) {
+    state.businessName = document.getElementById("ob-business").value.trim() || state.plannerName + " Events";
+  }
+  state.onboardingStep += 1;
+  render();
+}
+
+function finishOnboarding(event) {
+  if (event) {
+    event.preventDefault();
+    state.events.push(readEventForm());
+  }
+  goTo("dashboard");
+  showToast(`Welcome, ${state.plannerName}! You're on the Free plan.`);
+}
+
+/* =========================================================
+   APP SHELL: sidebar navigation + top bar
+   ========================================================= */
+function appShell(pageHtml) {
+  const links = [
+    { id: "dashboard", icon: "◧", label: "Dashboard" },
+    { id: "events",    icon: "❖", label: "Events" },
+    { id: "approvals", icon: "✓", label: "Client approvals" },
+    { id: "vendors",   icon: "☰", label: "Vendors" },
+    { id: "payments",  icon: "₹", label: "Payments" },
+    { id: "leads",     icon: "↘", label: "Leads inbox", proOnly: true },
+    { id: "pricing",   icon: "★", label: "Plans" }
+  ];
+  const nav = links.map(link => {
+    // The event detail page belongs to the "Events" tab
+    const active = state.screen === link.id || (state.screen === "event" && link.id === "events");
+    return `<button class="${active ? "active" : ""}" onclick="goTo('${link.id}')">
+      <span class="ico">${link.icon}</span>${link.label}
+      ${link.proOnly && !isPro() ? '<span class="lock" title="Pro feature">🔒</span>' : ""}
+    </button>`;
+  }).join("");
+
+  const planBox = isPro()
+    ? `<div class="plan-box"><span class="pill pill-pro" style="justify-self:start">PRO</span>
+         <span>All features unlocked.</span>
+         <button class="btn btn-sm" onclick="resetDemo()">Reset demo</button></div>`
+    : `<div class="plan-box"><b>Free plan</b>
+         <span class="muted">${state.events.length}/${FREE_EVENT_LIMIT} events · ${state.approvalsSentThisMonth}/${FREE_APPROVAL_LIMIT} approvals</span>
+         <button class="btn btn-primary btn-sm" onclick="goTo('pricing')">Upgrade to Pro</button></div>`;
+
+  return `
+  <div class="app">
+    <aside class="sidebar">
+      <div class="logo"><span class="logo-mark">M</span><span class="name">Mandap</span></div>
+      <nav class="nav">${nav}</nav>
+      ${planBox}
+    </aside>
+    <main class="main">
+      <div class="topbar">
+        <span class="small muted">${esc(state.businessName)} · ${isPro() ? '<span class="pill pill-pro">PRO</span>' : '<span class="pill">FREE</span>'}</span>
+        <div class="topbar-actions">
+          <button class="btn btn-sm" onclick="openGuide()">Prototype guide</button>
+          ${isPro() ? "" : `<button class="btn btn-primary btn-sm" onclick="goTo('pricing')">Upgrade</button>`}
+        </div>
+      </div>
+      ${pageHtml}
+    </main>
+  </div>`;
+}
+
+/* =========================================================
+   SCREEN 3: DASHBOARD
+   ========================================================= */
+function dashboardPage() {
+  const pending = state.approvals.filter(a => a.status === "pending");
+  const toReceive = state.payments.filter(p => p.direction === "in" && p.status !== "paid").reduce((s, p) => s + p.amount, 0);
+  const openTasks = state.events.reduce((s, e) => s + e.tasks.length - tasksDone(e), 0);
+  const upcoming = state.events.slice().sort((a, b) => a.date.localeCompare(b.date));
+
+  const eventRows = upcoming.map(event => `
+    <div class="list-row">
+      <div class="countdown"><b>${daysUntil(event.date)}</b><span>days</span></div>
+      <div class="grow">
+        <b>${esc(event.couple)}</b>
+        <div class="small muted">${esc(event.type)} · ${esc(event.city)} · ${prettyDate(event.date)}</div>
+        <div class="bar" style="margin-top:8px"><span style="width:${event.tasks.length ? tasksDone(event) / event.tasks.length * 100 : 0}%"></span></div>
+        <div class="small muted" style="margin-top:4px">${tasksDone(event)} of ${event.tasks.length} tasks done</div>
+      </div>
+      <button class="btn btn-sm" onclick="openEvent(${event.id})">Open</button>
+    </div>`).join("");
+
+  const pendingRows = pending.length === 0
+    ? `<p class="small muted">Nothing waiting. Send the family a choice from Client approvals.</p>`
+    : pending.map(a => `
+      <div class="list-row">
+        <div class="grow"><b>${esc(a.title)}</b><div class="small muted">${esc(findEvent(a.eventId).couple)} · ${a.options.length} option${a.options.length > 1 ? "s" : ""}</div></div>
+        <button class="btn btn-sm" onclick="openClientView(${a.id})">Open client view</button>
+      </div>`).join("");
+
+  return `
+  <div class="page-head">
+    <div><h2>Good to see you, ${esc(state.plannerName)}</h2>
+      <p class="muted">${new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}</p></div>
+    <button class="btn btn-primary" onclick="openAddEvent()">+ New event</button>
+  </div>
+  <div class="stats">
+    <div class="card stat"><span class="small muted">Active events</span><div class="num">${state.events.length}${isPro() ? "" : `<span class="small muted"> / ${FREE_EVENT_LIMIT}</span>`}</div></div>
+    <div class="card stat"><span class="small muted">Waiting on client</span><div class="num">${pending.length}</div>${pending.length ? '<span class="pill pill-warn">approvals</span>' : ""}</div>
+    <div class="card stat"><span class="small muted">To receive</span><div class="num">${lakhs(toReceive)}</div></div>
+    <div class="card stat"><span class="small muted">Open tasks</span><div class="num">${openTasks}</div></div>
+  </div>
+  <div class="cols">
+    <div class="card"><h3 style="margin-bottom:6px">Upcoming events</h3><div class="list">${eventRows}</div></div>
+    <div class="card"><h3 style="margin-bottom:6px">Waiting for the family's yes</h3><div class="list">${pendingRows}</div></div>
+  </div>`;
+}
+
+/* =========================================================
+   SCREEN 4: EVENTS LIST  (Paywall A: 2 active events on Free)
+   ========================================================= */
+function eventsPage() {
+  const used = state.events.length;
+  const meter = isPro() ? `<span class="pill pill-pro">Unlimited events</span>` : `
+    <div class="limit-meter"><div class="bar"><span style="width:${Math.min(100, used / FREE_EVENT_LIMIT * 100)}%"></span></div>
+      ${used} of ${FREE_EVENT_LIMIT} free active events</div>`;
+
+  const cards = state.events.map(event => {
+    const spentPercent = Math.round(totalCommitted(event) / event.budget * 100);
+    return `
+    <button class="card event-card" onclick="openEvent(${event.id})">
+      <div class="split">
+        <div><span class="pill">${esc(event.type)}</span><h3 style="margin-top:8px">${esc(event.couple)}</h3>
+          <p class="small muted">${esc(event.city)} · ${prettyDate(event.date)} · ${event.guests} guests</p></div>
+        <div class="countdown"><b>${daysUntil(event.date)}</b><span>days</span></div>
+      </div>
+      <div>
+        <div class="split small"><span class="muted">Budget committed</span><span class="mono">${lakhs(totalCommitted(event))} / ${lakhs(event.budget)}</span></div>
+        <div class="bar ${spentPercent > 100 ? "over" : ""}" style="margin-top:6px"><span style="width:${Math.min(100, spentPercent)}%"></span></div>
+      </div>
+      <p class="small muted">${event.functions.map(f => f.name).join(" · ")}</p>
+    </button>`;
+  }).join("");
+
+  return `
+  <div class="page-head">
+    <div><h2>Events</h2>${meter}</div>
+    <button class="btn btn-primary" onclick="openAddEvent()">+ New event</button>
+  </div>
+  <div class="event-grid">${cards}</div>`;
+}
+
+// Form fields shared by onboarding and the "New event" popup
+function eventFormFields() {
+  return `
+    <div class="field"><label for="ev-couple">Couple or client name</label><input id="ev-couple" required value="Sneha & Arjun"></div>
+    <div class="row-2">
+      <div class="field"><label for="ev-type">Event type</label>
+        <select id="ev-type"><option>Wedding</option><option>Engagement</option><option>Corporate event</option><option>Birthday</option></select></div>
+      <div class="field"><label for="ev-date">Date</label><input id="ev-date" type="date" required value="2027-02-18"></div>
+    </div>
+    <div class="row-2">
+      <div class="field"><label for="ev-city">City</label><input id="ev-city" required value="Nashik"></div>
+      <div class="field"><label for="ev-guests">Guests</label><input id="ev-guests" type="number" min="1" required value="250"></div>
+    </div>
+    <div class="field"><label for="ev-budget">Total budget (₹)</label><input id="ev-budget" type="number" min="10000" step="1000" required value="1800000"></div>`;
+}
+
+// Builds a new event object from the form, with a starter budget, functions and checklist
+function readEventForm() {
+  const budget = Number(document.getElementById("ev-budget").value);
+  const type = document.getElementById("ev-type").value;
+  const budgetLines = BUDGET_SPLIT.map(item => ({ category: item.category, planned: Math.round(budget * item.share), committed: 0 }));
+  budgetLines[budgetLines.length - 1].planned += budget - budgetLines.reduce((sum, line) => sum + line.planned, 0);
+  return {
+    id: newId(),
+    couple: document.getElementById("ev-couple").value.trim(),
+    type: type,
+    date: document.getElementById("ev-date").value,
+    city: document.getElementById("ev-city").value.trim(),
+    guests: Number(document.getElementById("ev-guests").value),
+    budget: budget,
+    functions: type === "Wedding"
+      ? [{ name: "Haldi", day: "Day 1" }, { name: "Sangeet", day: "Day 1" }, { name: "Wedding", day: "Day 2" }]
+      : [{ name: type, day: "Day 1" }],
+    tasks: [
+      { id: newId(), text: "Shortlist 3 venues", done: false },
+      { id: newId(), text: "Share budget split with client", done: false },
+      { id: newId(), text: "Book caterer tasting", done: false }
+    ],
+    // Split the total budget using BUDGET_SPLIT; nothing is committed yet
+    budgetLines: budgetLines
+  };
+}
+
+function openAddEvent() {
+  // PAYWALL A: Free plan allows 2 active events
+  if (!isPro() && state.events.length >= FREE_EVENT_LIMIT) {
+    openPaywall("events");
+    return;
+  }
+  openModal(`
+    <div class="split"><h3>New event</h3>${closeButton()}</div>
+    <form class="form" onsubmit="saveEvent(event)">
+      ${eventFormFields()}
+      <button class="btn btn-primary" type="submit">Create event</button>
+    </form>`);
+}
+
+function saveEvent(event) {
+  event.preventDefault();
+  const newEvent = readEventForm();
+  state.events.push(newEvent);
+  showToast(`${newEvent.couple} created`);
+  openEvent(newEvent.id);
+}
+
+/* =========================================================
+   SCREEN 5: EVENT DETAIL (functions, checklist, budget)
+   ========================================================= */
+function eventDetailPage() {
+  const event = findEvent(state.currentEventId) || state.events[0];
+  const committed = totalCommitted(event);
+
+  const functions = event.functions.map(f => `<div class="fn"><b>${esc(f.name)}</b><span class="small muted">${esc(f.day)}</span></div>`).join("");
+
+  const tasks = event.tasks.map(task => `
+    <label class="task ${task.done ? "done" : ""}">
+      <input type="checkbox" ${task.done ? "checked" : ""} onchange="toggleTask(${event.id}, ${task.id})">
+      <span>${esc(task.text)}</span>
+    </label>`).join("");
+
+  const budgetRows = event.budgetLines.map(line => {
+    const percent = line.planned ? Math.round(line.committed / line.planned * 100) : 0;
+    return `<div class="budget-row">
+      <span>${line.category}</span>
+      <div class="bar ${percent > 100 ? "over" : ""}"><span style="width:${Math.min(100, percent)}%"></span></div>
+      <span class="mono small">${lakhs(line.committed)} / ${lakhs(line.planned)}</span>
+    </div>`;
+  }).join("");
+
+  const eventApprovals = state.approvals.filter(a => a.eventId === event.id).map(a => approvalRow(a)).join("");
+
+  return `
+  <button class="btn btn-ghost btn-sm" onclick="goTo('events')" style="margin-bottom:10px">← All events</button>
+  <div class="page-head">
+    <div><span class="pill">${esc(event.type)}</span><h2 style="margin-top:8px">${esc(event.couple)}</h2>
+      <p class="muted">${esc(event.city)} · ${prettyDate(event.date)} · ${event.guests} guests</p></div>
+    <div class="countdown"><b>${daysUntil(event.date)}</b><span>days to go</span></div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px"><p class="eyebrow" style="margin-bottom:10px">Functions</p><div class="timeline">${functions}</div></div>
+
+  <div class="cols">
+    <div class="card">
+      <div class="split"><h3>Checklist</h3><span class="small muted">${tasksDone(event)}/${event.tasks.length} done</span></div>
+      <div style="margin-top:8px">${tasks}</div>
+      <form style="display:flex;gap:8px;margin-top:12px" onsubmit="addTask(event, ${event.id})">
+        <input id="new-task" placeholder="Add a task, e.g. Order welcome hampers" required aria-label="New task">
+        <button class="btn" type="submit">Add</button>
+      </form>
+    </div>
+    <div class="card">
+      <div class="split"><h3>Budget</h3><span class="mono small">${lakhs(committed)} of ${lakhs(event.budget)}</span></div>
+      <p class="small muted" style="margin:4px 0 8px">Approved client choices are added here automatically.</p>
+      ${budgetRows}
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <div class="split"><h3>Client approvals</h3><button class="btn btn-sm btn-primary" onclick="startApproval(${event.id})">+ Ask client to approve</button></div>
+    <div class="list" style="margin-top:6px">${eventApprovals || '<p class="small muted">No approvals for this event yet.</p>'}</div>
+  </div>`;
+}
+
+function toggleTask(eventId, taskId) {
+  const task = findEvent(eventId).tasks.find(t => t.id === taskId);
+  task.done = !task.done;
+  render();
+}
+
+function addTask(e, eventId) {
+  e.preventDefault();
+  const text = document.getElementById("new-task").value.trim();
+  findEvent(eventId).tasks.push({ id: newId(), text: text, done: false });
+  render();
+}
+
+/* =========================================================
+   SCREEN 6: CLIENT APPROVALS — the USP  (Paywall B: 3/month on Free)
+   Planner creates a choice → client sees a simple card → taps Approve
+   → the chosen price is added to the event budget.
+   ========================================================= */
+
+// Opens the approvals screen with an event already chosen
+function startApproval(eventId) {
+  state.approvalDraft = null;
+  state.currentEventId = eventId;
+  goTo("approvals");
+}
+
+function approvalRow(a) {
+  const event = findEvent(a.eventId);
+  const status = a.status === "approved"
+    ? `<span class="pill pill-good">Approved · ${lakhs(a.options[a.chosen].price)}</span>`
+    : `<span class="pill pill-warn">Waiting for client</span>`;
+  return `<div class="list-row">
+    <div class="grow"><b>${esc(a.title)}</b><div class="small muted">${esc(event.couple)} · ${a.category}</div></div>
+    ${status}
+    <button class="btn btn-sm" onclick="openClientView(${a.id})">${a.status === "pending" ? "Open client view" : "View"}</button>
+  </div>`;
+}
+
+function approvalsPage() {
+  const used = state.approvalsSentThisMonth;
+  const meter = isPro() ? `<span class="pill pill-pro">Unlimited approvals</span>` : `
+    <div class="limit-meter"><div class="bar"><span style="width:${Math.min(100, used / FREE_APPROVAL_LIMIT * 100)}%"></span></div>
+      ${used} of ${FREE_APPROVAL_LIMIT} free approvals sent this month</div>`;
+
+  const d = state.approvalDraft || { eventId: state.currentEventId, title: "", category: "Decor", note: "", options: [{ label: "", price: "" }, { label: "", price: "" }] };
+  const eventOptions = state.events.map(e => `<option value="${e.id}" ${e.id === Number(d.eventId) ? "selected" : ""}>${esc(e.couple)}</option>`).join("");
+  const categoryOptions = VENDOR_CATEGORIES.map(c => `<option ${c === d.category ? "selected" : ""}>${c}</option>`).join("");
+
+  // Preview of what the client will see (built from the draft)
+  const preview = state.approvalDraft
+    ? `${clientPhoneView(state.approvalDraft, false)}
+       <button class="btn btn-primary btn-block" style="margin-top:14px" onclick="sendApproval()">Send to client on WhatsApp</button>`
+    : `<div class="card" style="text-align:center;padding:40px 20px"><p class="muted">The client's view appears here.</p>
+         <p class="small muted" style="margin-top:6px">Previewing is free. Sending counts toward your plan.</p></div>`;
+
+  return `
+  <div class="page-head">
+    <div><h2>Client approvals</h2><p class="muted">Send a choice. The family taps Approve. The budget updates.</p>${meter}</div>
+  </div>
+  <div class="approval-layout">
+    <div class="card">
+      <h3 style="margin-bottom:14px">New approval request</h3>
+      <form class="form" onsubmit="previewApproval(event)">
+        <div class="row-2">
+          <div class="field"><label for="ap-event">Event</label><select id="ap-event">${eventOptions}</select></div>
+          <div class="field"><label for="ap-category">Budget category</label><select id="ap-category">${categoryOptions}</select></div>
+        </div>
+        <div class="field"><label for="ap-title">What needs approval?</label><input id="ap-title" required value="${esc(d.title)}" placeholder="e.g. Mehendi seating and lighting"></div>
+        <div class="row-3">
+          <div class="field"><label for="ap-opt1">Option 1</label><input id="ap-opt1" required value="${esc(d.options[0].label)}" placeholder="e.g. Floor seating with cushions"></div>
+          <div class="field"><label for="ap-price1">Price (₹)</label><input id="ap-price1" type="number" min="0" required value="${d.options[0].price}" placeholder="85000"></div>
+        </div>
+        <div class="row-3">
+          <div class="field"><label for="ap-opt2">Option 2 (optional)</label><input id="ap-opt2" value="${esc(d.options[1] ? d.options[1].label : "")}" placeholder="e.g. Lounge sofas"></div>
+          <div class="field"><label for="ap-price2">Price (₹)</label><input id="ap-price2" type="number" min="0" value="${d.options[1] ? d.options[1].price : ""}" placeholder="120000"></div>
+        </div>
+        <div class="field"><label for="ap-note">Note for the family (optional)</label><textarea id="ap-note" placeholder="e.g. Both include lighting for the evening.">${esc(d.note)}</textarea></div>
+        <button class="btn btn-primary" type="submit">Preview client view</button>
+      </form>
+      <h3 style="margin:24px 0 4px">All approvals</h3>
+      <div class="list">${state.approvals.slice().reverse().map(a => approvalRow(a)).join("")}</div>
+    </div>
+    <div>${preview}</div>
+  </div>`;
+}
+
+// The phone-style card the client sees. `interactive` = show working Approve buttons.
+function clientPhoneView(a, interactive) {
+  const event = findEvent(a.eventId);
+  const options = a.options.map((option, index) => {
+    const chosen = a.status === "approved" && a.chosen === index;
+    let action = "";
+    if (interactive && a.status === "pending") action = `<button class="btn btn-primary btn-sm" onclick="clientApproves(${a.id}, ${index})">Approve this</button>`;
+    else if (chosen) action = `<span class="pill pill-good">Approved by family</span>`;
+    return `<div class="option ${chosen ? "chosen" : ""}">
+      <div class="swatch" style="background:${option.color || "var(--surface-2)"}"></div>
+      <div class="option-details"><b class="option-label">${esc(option.label)}</b><span class="mono option-price">${rupees(Number(option.price))}</span></div>
+      ${action}
+    </div>`;
+  }).join("");
+
+  return `<div class="phone">
+    <div class="phone-top">${esc(state.businessName)} · approval request</div>
+    <div><p class="eyebrow">${esc(event.couple)}</p><h3 style="margin-top:4px">${esc(a.title)}</h3>
+      ${a.note ? `<p class="small muted" style="margin-top:6px">${esc(a.note)}</p>` : ""}</div>
+    ${options}
+    <p class="small muted" style="text-align:center">Your choice is saved with your name and time.</p>
+  </div>`;
+}
+
+function previewApproval(e) {
+  e.preventDefault();
+  const options = [{ label: document.getElementById("ap-opt1").value.trim(), price: Number(document.getElementById("ap-price1").value), color: "#F4B41A" }];
+  const label2 = document.getElementById("ap-opt2").value.trim();
+  const price2 = document.getElementById("ap-price2");
+  if (label2 && !price2.value.trim()) {
+    price2.setCustomValidity("Enter a price for option 2, or remove its label.");
+    price2.reportValidity();
+    price2.setCustomValidity("");
+    return;
+  }
+  if (label2) options.push({ label: label2, price: Number(price2.value), color: "#E9B8C9" });
+
+  state.approvalDraft = {
+    eventId: Number(document.getElementById("ap-event").value),
+    category: document.getElementById("ap-category").value,
+    title: document.getElementById("ap-title").value.trim(),
+    note: document.getElementById("ap-note").value.trim(),
+    options: options,
+    status: "draft",
+    chosen: null
+  };
+  render();
+}
+
+function sendApproval() {
+  // PAYWALL B: Free plan can send 3 approvals per month
+  if (!isPro() && state.approvalsSentThisMonth >= FREE_APPROVAL_LIMIT) {
+    openPaywall("approvals");
+    return;
+  }
+  const approval = Object.assign({}, state.approvalDraft, { id: newId(), status: "pending" });
+  state.approvals.push(approval);
+  state.approvalsSentThisMonth += 1;
+  state.approvalDraft = null;
+  render();
+  showToast(`Sent to ${findEvent(approval.eventId).couple} (simulated)`);
+}
+
+// Popup showing the client's phone. In the prototype, the planner can tap Approve to simulate the client.
+function openClientView(approvalId) {
+  const a = state.approvals.find(x => x.id === approvalId);
+  openModal(`
+    <div class="split"><div><h3>Client view</h3>
+      <p class="small muted">${a.status === "pending" ? "Demo: tap Approve to act as the family." : "This choice is approved."}</p></div>${closeButton()}</div>
+    ${clientPhoneView(a, true)}`);
+}
+
+// The family picks an option → save the decision and add the price to the event budget
+function clientApproves(approvalId, optionIndex) {
+  const a = state.approvals.find(x => x.id === approvalId);
+  if (!a || a.status !== "pending" || !a.options[optionIndex]) return;
+
+  const event = findEvent(a.eventId);
+  const line = event && event.budgetLines.find(l => l.category === a.category);
+  if (!line) {
+    showToast("Couldn't update the event budget. Please check the event category.");
+    return;
+  }
+  a.status = "approved";
+  a.chosen = optionIndex;
+  line.committed += a.options[optionIndex].price;
+
+  render();
+  openClientView(approvalId);
+  showToast(`${event.couple} approved · ${a.category} budget updated`);
+}
+
+/* =========================================================
+   SCREEN 7: VENDORS
+   ========================================================= */
+function vendorsPage() {
+  const filters = ["All"].concat(VENDOR_CATEGORIES.filter(c => c !== "Other"));
+  const list = state.vendors.filter(v => state.vendorFilter === "All" || v.category === state.vendorFilter);
+
+  const rows = list.map(v => `
+    <div class="list-row">
+      <span class="countdown" style="min-width:44px;padding:8px">${initials(v.name)}</span>
+      <div class="grow"><b>${esc(v.name)}</b><div class="small muted">${v.category} · ${esc(v.city)}</div></div>
+      <span class="mono small" style="user-select:all">${esc(v.phone)}</span>
+      <span class="pill">★ ${v.rating}</span>
+    </div>`).join("");
+
+  return `
+  <div class="page-head">
+    <div><h2>Vendors</h2><p class="muted">Your trusted vendor list, reused across every event.</p></div>
+    <button class="btn btn-primary" onclick="openAddVendor()">+ Add vendor</button>
+  </div>
+  <div class="chips" style="margin-bottom:14px">
+    ${filters.map(f => `<button class="chip ${state.vendorFilter === f ? "on" : ""}" onclick="state.vendorFilter='${f}'; render()">${f}</button>`).join("")}
+  </div>
+  <div class="card"><div class="list">${rows || '<p class="small muted">No vendors in this category yet.</p>'}</div></div>`;
+}
+
+function openAddVendor() {
+  openModal(`
+    <div class="split"><h3>Add vendor</h3>${closeButton()}</div>
+    <form class="form" onsubmit="saveVendor(event)">
+      <div class="field"><label for="vd-name">Vendor name</label><input id="vd-name" required placeholder="e.g. Shree Mehendi Arts"></div>
+      <div class="row-2">
+        <div class="field"><label for="vd-category">Category</label><select id="vd-category">${VENDOR_CATEGORIES.map(c => `<option>${c}</option>`).join("")}</select></div>
+        <div class="field"><label for="vd-city">City</label><input id="vd-city" required value="Pune"></div>
+      </div>
+      <div class="field"><label for="vd-phone">Phone</label><input id="vd-phone" required inputmode="tel" placeholder="98xxx xxxxx"></div>
+      <button class="btn btn-primary" type="submit">Save vendor</button>
+    </form>`);
+}
+
+function saveVendor(e) {
+  e.preventDefault();
+  state.vendors.push({
+    id: newId(),
+    name: document.getElementById("vd-name").value.trim(),
+    category: document.getElementById("vd-category").value,
+    city: document.getElementById("vd-city").value.trim(),
+    phone: document.getElementById("vd-phone").value.trim(),
+    rating: "New"
+  });
+  closeModal();
+  render();
+  showToast("Vendor added");
+}
+
+/* =========================================================
+   SCREEN 8: PAYMENTS  (Paywall C: automatic reminders are Pro)
+   ========================================================= */
+function paymentsPage() {
+  const sum = list => list.reduce((s, p) => s + p.amount, 0);
+  const received = sum(state.payments.filter(p => p.direction === "in" && p.status === "paid"));
+  const toReceive = sum(state.payments.filter(p => p.direction === "in" && p.status !== "paid"));
+  const toPay = sum(state.payments.filter(p => p.direction === "out" && p.status !== "paid"));
+  const pillClass = { paid: "pill-good", due: "pill-warn", overdue: "pill-bad" };
+
+  const rows = state.payments.map(p => {
+    let actions = `<span class="small muted">Done</span>`;
+    if (p.status !== "paid") {
+      actions = (p.direction === "in" ? `<button class="btn btn-sm" onclick="sendReminder(${p.id})">Send reminder</button>` : "")
+        + `<button class="btn btn-sm" onclick="markPaid(${p.id})">${p.direction === "in" ? "Mark received" : "Mark paid"}</button>`;
+    }
+    return `<div class="money-row">
+      <div><b>${esc(p.label)}</b><div class="small muted">${esc(findEvent(p.eventId).couple)} · ${p.direction === "in" ? "from client" : "to vendor"}</div></div>
+      <div class="mono">${rupees(p.amount)}</div>
+      <div class="small">Due ${p.due}</div>
+      <div><span class="pill ${pillClass[p.status]}">${p.status}</span></div>
+      <div class="row-actions">${actions}</div>
+    </div>`;
+  }).join("");
+
+  return `
+  <div class="page-head"><div><h2>Payments</h2><p class="muted">Client installments and vendor payouts in one place.</p></div></div>
+  <div class="stats stats-3">
+    <div class="card stat"><span class="small muted">Received</span><div class="num" style="color:var(--good)">${lakhs(received)}</div></div>
+    <div class="card stat"><span class="small muted">To receive</span><div class="num">${lakhs(toReceive)}</div></div>
+    <div class="card stat"><span class="small muted">To pay vendors</span><div class="num">${lakhs(toPay)}</div></div>
+  </div>
+  <div class="card" style="margin-bottom:16px">
+    <div class="switch-row">
+      <div><b>Automatic installment reminders</b> ${isPro() ? "" : '<span class="pill pill-pro">PRO</span>'}
+        <p class="small muted">Mandap messages the client 3 days before each installment and again if it's overdue.</p></div>
+      <button class="switch ${state.autoReminders ? "on" : ""}" onclick="toggleAutoReminders()" aria-label="Automatic installment reminders" aria-pressed="${state.autoReminders}"></button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="money-row head"><span>Payment</span><span>Amount</span><span>Due</span><span>Status</span><span></span></div>
+    ${rows}
+  </div>`;
+}
+
+function toggleAutoReminders() {
+  // PAYWALL C: this switch only works on Pro
+  if (!isPro()) { openPaywall("reminders"); return; }
+  state.autoReminders = !state.autoReminders;
+  render();
+  showToast(state.autoReminders ? "Automatic reminders on" : "Automatic reminders off");
+}
+
+function sendReminder(id) {
+  const p = state.payments.find(x => x.id === id);
+  showToast(`Reminder sent to ${findEvent(p.eventId).couple} (simulated)`);
+}
+
+function markPaid(id) {
+  state.payments.find(x => x.id === id).status = "paid";
+  render();
+  showToast("Payment updated");
+}
+
+/* =========================================================
+   SCREEN 9: LEADS INBOX  (Paywall D: locked Pro feature)
+   ========================================================= */
+function leadsPage() {
+  const link = "mandap.app/enquire/" + state.businessName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+  const rows = state.leads.map(lead => `
+    <div class="list-row">
+      <span class="countdown" style="min-width:44px;padding:8px">${initials(lead.couple)}</span>
+      <div class="grow"><b>${esc(lead.couple)}</b><div class="small muted">${lead.type} · ${lead.city} · ${lead.month} · budget ${lakhs(lead.budget)}</div></div>
+      <button class="btn btn-sm" onclick="replyLead(${lead.id})">Reply on WhatsApp</button>
+    </div>`).join("");
+
+  const content = `
+    <div class="card" style="margin-bottom:16px">
+      <p class="small muted">Your enquiry form link</p>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px">
+        <code class="mono" style="background:var(--surface-2);padding:8px 12px;border-radius:8px;overflow-wrap:anywhere">${esc(link)}</code>
+        <button class="btn btn-sm" onclick="copyLink('${esc(link)}')">Copy link</button>
+      </div>
+      <p class="small muted" style="margin-top:10px">Put it in your Instagram bio. Couples share their date, city, guests and budget before you call.</p>
+    </div>
+    <div class="card"><h3 style="margin-bottom:6px">New enquiries</h3><div class="list">${rows || '<p class="small muted">No new enquiries.</p>'}</div></div>`;
+
+  if (isPro()) {
+    return `<div class="page-head"><div><h2>Leads inbox</h2><p class="muted">Every enquiry from Instagram and your website in one list.</p></div></div>${content}`;
+  }
+  // Free users see a blurred preview with an upgrade card on top
+  return `
+  <div class="page-head"><div><h2>Leads inbox <span class="pill pill-pro">PRO</span></h2><p class="muted">Every enquiry from Instagram and your website in one list.</p></div></div>
+  <div class="locked">
+    <div class="blur" aria-hidden="true">${content}</div>
+    <div class="over"><div>
+      <div class="paywall-icon" style="margin:0 auto">🔒</div>
+      <h3>2 new enquiries are waiting</h3>
+      <p class="small muted">Upgrade to Pro to see who enquired, their budget, and reply before another planner does.</p>
+      <button class="btn btn-primary" onclick="openCheckout()">Unlock with Pro</button>
+    </div></div>
+  </div>`;
+}
+
+function replyLead(id) {
+  state.leads = state.leads.filter(l => l.id !== id);
+  render();
+  showToast("Reply sent (simulated)");
+}
+
+function copyLink(text) {
+  if (!navigator.clipboard || typeof navigator.clipboard.writeText !== "function") {
+    showToast("Clipboard access is unavailable. Select the link to copy it.");
+    return;
+  }
+  navigator.clipboard.writeText(text)
+    .then(() => showToast("Link copied"))
+    .catch(() => showToast("Copy isn't allowed here. Select the link to copy it."));
+}
+
+/* =========================================================
+   SCREEN 10: PLANS / PRICING
+   ========================================================= */
+function planCards() {
+  const yearly = state.billing === "yearly";
+  const proPrice = yearly ? PRICES.yearly : PRICES.monthly;
+  const proButton = isPro()
+    ? `<button class="btn btn-block" disabled>Current plan</button>`
+    : `<button class="btn btn-primary btn-block" onclick="${state.screen === "landing" ? "goTo('onboarding')" : "openCheckout()"}">${state.screen === "landing" ? "Start free, upgrade later" : "Upgrade to Pro"}</button>`;
+  const freeButton = state.screen === "landing"
+    ? `<button class="btn btn-block" onclick="goTo('onboarding')">Start free</button>`
+    : `<button class="btn btn-block" disabled>${isPro() ? "Included" : "Current plan"}</button>`;
+
+  return `
+  <div class="toggle" role="group" aria-label="Billing period">
+    <button class="${yearly ? "" : "on"}" onclick="setBilling('monthly')">Monthly</button>
+    <button class="${yearly ? "on" : ""}" onclick="setBilling('yearly')">Yearly · 2 months free</button>
+  </div>
+  <div class="plans">
+    <div class="card plan">
+      <div><h3>Free</h3><p class="small muted">For planners trying Mandap</p></div>
+      <div class="price">₹0</div>
+      <ul>
+        <li>${FREE_EVENT_LIMIT} active events</li>
+        <li>${FREE_APPROVAL_LIMIT} client approvals per month</li>
+        <li>Checklist, functions and budget</li>
+        <li>Vendor list and payment tracking</li>
+        <li class="no">Automatic installment reminders</li>
+        <li class="no">Leads inbox and enquiry form</li>
+      </ul>
+      ${freeButton}
+    </div>
+    <div class="card plan featured">
+      <div class="split"><h3>Pro</h3><span class="pill pill-pro">Most popular</span></div>
+      <p class="small muted" style="margin-top:-8px">For planners running a full season</p>
+      <div class="price">${rupees(proPrice)}<span class="small muted" style="font-family:var(--font-body);font-weight:400"> / ${yearly ? "year" : "month"}</span></div>
+      <ul>
+        <li>Unlimited active events</li>
+        <li>Unlimited client approvals</li>
+        <li>Checklist, functions and budget</li>
+        <li>Vendor list and payment tracking</li>
+        <li>Automatic installment reminders</li>
+        <li>Leads inbox and enquiry form</li>
+      </ul>
+      ${proButton}
+    </div>
+  </div>`;
+}
+
+function setBilling(period) {
+  state.billing = period;
+  render();
+}
+
+function pricingPage() {
+  return `
+  <div class="page-head"><div><h2>Plans</h2><p class="muted">One wedding usually earns a planner ₹1–3 lakh. Pro costs ${rupees(PRICES.yearly)} a year.</p></div></div>
+  ${planCards()}`;
+}
+
+/* =========================================================
+   PAYWALL POPUP (shared by the paywall moments)
+   ========================================================= */
+const PAYWALLS = {
+  events:    { icon: "❖", title: "You're running 2 events already", text: "The Free plan covers 2 active events. Upgrade to Pro to plan your whole wedding season in Mandap." },
+  approvals: { icon: "✓", title: "You've sent 3 free approvals this month", text: "Your preview is saved. Upgrade to Pro to send it now and get unlimited client approvals." },
+  reminders: { icon: "₹", title: "Automatic reminders are a Pro feature", text: "Stop sending awkward 'gentle reminder' messages. Mandap reminds clients before each installment is due." }
+};
+
+function openPaywall(reason) {
+  const info = PAYWALLS[reason];
+  openModal(`
+    <div class="split"><div class="paywall-icon">${info.icon}</div>${closeButton()}</div>
+    <div><h3>${info.title}</h3><p class="muted" style="margin-top:6px">${info.text}</p></div>
+    <ul class="benefits">
+      <li>Unlimited events and client approvals</li>
+      <li>Automatic installment reminders</li>
+      <li>Leads inbox for Instagram and website enquiries</li>
+    </ul>
+    <button class="btn btn-primary" onclick="openCheckout()">Upgrade for ${rupees(PRICES.monthly)}/month</button>
+    <div style="display:flex;gap:8px">
+      <button class="btn" style="flex:1" onclick="goTo('pricing')">Compare plans</button>
+      <button class="btn btn-ghost" style="flex:1" onclick="closeModal()">Not now</button>
+    </div>`);
+}
+
+/* =========================================================
+   SIMULATED CHECKOUT (no real payment)
+   form → processing (1.5 s) → success
+   ========================================================= */
+function openCheckout() {
+  state.checkoutStep = "form";
+  showCheckout();
+}
+
+function showCheckout() {
+  const yearly = state.billing === "yearly";
+  const price = yearly ? PRICES.yearly : PRICES.monthly;
+  const gst = Math.round(price * 0.18);   // 18% GST shown for realism
+  const total = price + gst;
+
+  if (state.checkoutStep === "processing") {
+    openModal(`<div style="text-align:center;padding:20px 0"><div class="spinner"></div><h3>Processing payment…</h3><p class="small muted">This is a simulation. No money is charged.</p></div>`);
+    return;
+  }
+
+  if (state.checkoutStep === "success") {
+    openModal(`
+      <div style="text-align:center;display:grid;gap:10px;padding:10px 0">
+        <div class="paywall-icon" style="margin:0 auto;background:var(--good-soft);color:var(--good)">✓</div>
+        <h3>Welcome to Mandap Pro</h3>
+        <p class="muted">Payment of ${rupees(total)} received. Unlimited events and approvals, automatic reminders and your leads inbox are now unlocked.</p>
+        <button class="btn btn-primary" onclick="goTo('dashboard')">Go to dashboard</button>
+      </div>`);
+    return;
+  }
+
+  // Step "form": order summary + UPI or card fields
+  const methodFields = state.payMethod === "upi"
+    ? `<div class="field"><label for="pay-upi">UPI ID</label><input id="pay-upi" required value="riya@okbank"></div>`
+    : `<div class="field"><label for="pay-card">Card number</label><input id="pay-card" required inputmode="numeric" value="4111 1111 1111 1111"></div>
+       <div class="row-2">
+         <div class="field"><label for="pay-exp">Expiry</label><input id="pay-exp" required value="08/29"></div>
+         <div class="field"><label for="pay-cvv">CVV</label><input id="pay-cvv" required value="123"></div>
+       </div>`;
+
+  openModal(`
+    <div class="split"><div><h3>Upgrade to Pro</h3><p class="small muted">Secure checkout · demo mode</p></div>${closeButton()}</div>
+    <div style="padding:14px;display:grid;gap:6px;background:var(--surface-2);border-radius:10px">
+      <div class="split"><span>Mandap Pro (${yearly ? "yearly" : "monthly"})</span><span class="mono">${rupees(price)}</span></div>
+      <div class="split muted"><span>GST 18%</span><span class="mono">${rupees(gst)}</span></div>
+      <div class="split" style="font-weight:600;border-top:1px solid var(--line);padding-top:6px"><span>Total</span><span class="mono">${rupees(total)}</span></div>
+    </div>
+    <div class="toggle" style="margin:0" role="group" aria-label="Billing period">
+      <button class="${yearly ? "" : "on"}" onclick="state.billing='monthly'; showCheckout()">Monthly</button>
+      <button class="${yearly ? "on" : ""}" onclick="state.billing='yearly'; showCheckout()">Yearly</button>
+    </div>
+    <div class="pay-methods">
+      <button class="chip ${state.payMethod === "upi" ? "on" : ""}" onclick="state.payMethod='upi'; showCheckout()">UPI</button>
+      <button class="chip ${state.payMethod === "card" ? "on" : ""}" onclick="state.payMethod='card'; showCheckout()">Card</button>
+    </div>
+    <form class="form" onsubmit="payNow(event)">
+      ${methodFields}
+      <button class="btn btn-primary" type="submit">Pay ${rupees(total)}</button>
+      <p class="small muted" style="text-align:center">Cancel any time. Demo only, no real payment is made.</p>
+    </form>`);
+}
+
+function payNow(event) {
+  event.preventDefault();
+  state.checkoutStep = "processing";
+  showCheckout();
+  // Pretend the payment gateway takes 1.5 seconds
+  checkoutTimer = setTimeout(() => {
+    checkoutTimer = null;
+    state.plan = "pro";
+    state.checkoutStep = "success";
+    render();        // redraw the page behind the popup with Pro unlocked
+    showCheckout();
+  }, 1500);
+}
+
+/* =========================================================
+   PROTOTYPE GUIDE (helps reviewers find each paywall)
+   ========================================================= */
+function openGuide() {
+  openModal(`
+    <div class="split"><h3>Prototype guide</h3>${closeButton()}</div>
+    <ol style="margin:0;padding-left:20px;display:grid;gap:8px">
+      <li><b>Landing page</b> shows the USP and pricing.</li>
+      <li><b>Onboarding</b>: account → business → first event.</li>
+      <li><b>Dashboard</b>: countdowns, pending approvals, money.</li>
+      <li><b>USP</b>: Client approvals → open client view → tap Approve → the event budget updates.</li>
+      <li><b>Paywall A</b>: create a 3rd event.</li>
+      <li><b>Paywall B</b>: send a 4th approval this month.</li>
+      <li><b>Paywall C</b>: Payments → automatic reminders.</li>
+      <li><b>Paywall D</b>: Leads inbox is locked with a preview.</li>
+      <li><b>Upgrade</b> → simulated checkout → everything unlocks.</li>
+    </ol>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn" onclick="resetDemo()">Reset demo to start</button>
+      <button class="btn btn-primary" onclick="closeModal()">Got it</button>
+    </div>`);
+}
+
+function resetDemo() {
+  state = createInitialState();
+  goTo("landing");
+}
+
+// ---------- Start the app ----------
+render();
+</script>
+</body>
+</html>
